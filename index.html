@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz do MC Kevin - O Menino que Encantou a Quebrada</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Roboto:wght@400;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+        }
+        h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff88;
+        }
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+        .question {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 25px 0;
+            display: none;
+            animation: fadeIn 0.6s ease;
+        }
+        .question.active { display: block; }
+        .question-number {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #00ff88;
+        }
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        .options {
+            display: grid;
+            gap: 12px;
+        }
+        .option {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        .option:hover {
+            background: rgba(0, 255, 136, 0.2);
+            border-color: #00ff88;
+            transform: translateY(-3px);
+        }
+        .option.correct {
+            background: #00ff8830;
+            border-color: #00ff88;
+        }
+        .option.wrong {
+            background: #ff004430;
+            border-color: #ff0044;
+        }
+        .btn {
+            background: #00ff88;
+            color: #000;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 255, 136, 0.4);
+        }
+        .btn:hover {
+            background: #00cc66;
+            transform: scale(1.05);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .result {
+            display: none;
+            animation: fadeIn 0.8s ease;
+        }
+        .result.active { display: block; }
+        .score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #00ff88;
+            margin: 20px 0;
+        }
+        .restart {
+            background: #ff0044;
+            color: #fff;
+        }
+        .restart:hover { background: #cc0033; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.8rem; }
+            .question-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>🔥 QUIZ MC KEVIN 🔥</h1>
+        <p class="subtitle">O Menino que Encantou a Quebrada</p>
+
+        <div id="quiz">
+            <!-- Perguntas serão inseridas aqui pelo JS -->
+        </div>
+
+        <div id="result" class="result">
+            <h2>🎉 Parabéns, cria! 🎉</h2>
+            <div class="score" id="score">0/10</div>
+            <p id="message"></p>
+            <button class="btn restart" onclick="restartQuiz()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "Qual o nome completo do MC Kevin?",
+                options: ["Kevin Bueno Nascimento da Silva", "Kevin Nascimento Bueno", "Kevin de Oliveira Bueno", "Kevin Kawan de Azevedo"],
+                correct: 1
+            },
+            {
+                q: "Em que ano MC Kevin nasceu?",
+                options: ["1996", "1997", "1998", "1999"],
+                correct: 2
+            },
+            {
+                q: "Qual era o bairro onde Kevin cresceu?",
+                options: ["Vila Madalena", "Vila Ede", "Morumbi", "Jardins"],
+                correct: 1
+            },
+            {
+                q: "Qual time do coração do Kevin?",
+                options: ["Corinthians", "Palmeiras", "São Paulo", "Santos"],
+                correct: 3
+            },
+            {
+                q: "Qual ídolo do futebol ele mais admirava?",
+                options: ["Pelé", "Cristiano Ronaldo", "Messi", "Neymar Jr"],
+                correct: 3
+            },
+            {
+                q: "Com quem Kevin se casou em abril de 2021?",
+                options: ["Evelin Gusmão", "Deolane Bezerra", "Anny Alves", "Bianca Andrade"],
+                correct: 1
+            },
+            {
+                q: "Qual música tem o refrão 'Pra inveja é tchau'?",
+                options: ["Cavalo de Troia", "Pra Inveja é Tchau", "Veracruz", "O Menino Encantou a Quebrada"],
+                correct: 1
+            },
+            {
+                q: "Qual foi o primeiro grande hit com MC Pedrinho?",
+                options: ["Prepara Novinha", "Cavalo de Troia", "Cavalinho", "Doutora"],
+                correct: 0
+            },
+            {
+                q: "Em que cidade Kevin faleceu?",
+                options: ["São Paulo", "Rio de Janeiro", "Belo Horizonte", "Campinas"],
+                correct: 1
+            },
+            {
+                q: "Qual bordão famoso Kevin popularizou?",
+                options: ["Bololo haha", "Esquece", "Apita", "Revoada"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selected = null;
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            const quizDiv = document.getElementById('quiz');
+            quizDiv.innerHTML = `
+                <div class="question active">
+                    <div class="question-number">Pergunta ${currentQuestion + 1} de ${questions.length}</div>
+                    <div class="question-text">${q.q}</div>
+                    <div class="options">
+                        ${q.options.map((opt, i) => `
+                            <div class="option" onclick="selectOption(${i})">${opt}</div>
+                        `).join('')}
+                    </div>
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Próxima ➜</button>
+                </div>
+            `;
+        }
+
+        function selectOption(index) {
+            if (selected !== null) return;
+            selected = index;
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.add(i === questions[currentQuestion].correct ? 'correct' : 'wrong');
+            });
+            document.getElementById('nextBtn').disabled = false;
+
+            if (index === questions[currentQuestion].correct) score++;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            selected = null;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz').style.display = 'none';
+            const result = document.getElementById('result');
+            result.classList.add('active');
+            document.getElementById('score').textContent = `${score}/${questions.length}`;
+
+            let msg = '';
+            if (score === 10) msg = '🔥 PERFEITO! Você é cria da Vila Ede! 🔥';
+            else if (score >= 7) msg = '👏 Mandou bem! O Kevin tá orgulhoso lá de cima!';
+            else if (score >= 5) msg = '👍 Tá no caminho! Ouça mais "Cavalo de Troia" pra subir o nível!';
+            else msg = '😅 Esquece... volta pro fluxo e estuda mais a história do Menino que Encantou a Quebrada!';
+
+            document.getElementById('message').textContent = msg;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            document.getElementById('result').classList.remove('active');
+            document.getElementById('quiz').style.display = 'block';
+            loadQuestion();
+        }
+
+        // Inicia o quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
